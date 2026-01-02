@@ -1,6 +1,7 @@
 package com.bappi.demoprojectwithmongodb.repository;
 
 import com.bappi.demoprojectwithmongodb.dto.PaginatonaInfoDto;
+import com.bappi.demoprojectwithmongodb.dto.SearchResultInfoDto;
 import com.bappi.demoprojectwithmongodb.entity.SearchResult;
 import lombok.extern.slf4j.Slf4j;
 import org.bson.Document;
@@ -22,6 +23,13 @@ public class SearchRepository {
 
     public void save(Document document) {
         mongoTemplate.getCollection("data").insertOne(document);
+    }
+
+    public List<SearchResultInfoDto> getOmniSearchResult(Aggregation aggregation){
+        return mongoTemplate
+                .aggregate(aggregation, "data", SearchResultInfoDto.class)
+                .getMappedResults();
+
     }
 
     public List<SearchResult> getSearchResultByCidAndProcId(Aggregation aggregation){

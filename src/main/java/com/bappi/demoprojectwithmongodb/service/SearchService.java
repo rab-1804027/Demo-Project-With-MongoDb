@@ -1,7 +1,7 @@
 package com.bappi.demoprojectwithmongodb.service;
 
 import com.bappi.demoprojectwithmongodb.dto.SearchResultDto;
-import com.bappi.demoprojectwithmongodb.entity.SearchResult;
+import com.bappi.demoprojectwithmongodb.dto.SearchResultInfoDto;
 import com.bappi.demoprojectwithmongodb.mapper.SearchResultMapper;
 import com.bappi.demoprojectwithmongodb.repository.SearchRepository;
 import com.bappi.demoprojectwithmongodb.util.RandomGenerator;
@@ -31,7 +31,7 @@ public class SearchService {
 
     public void save(){
 
-        for(int i=0;i<100000;i++){
+        for(int i=0;i<2;i++){
             String cid = RandomGenerator.randomCid();
             String proc_id = RandomGenerator.randomProcId(5);
 
@@ -45,7 +45,7 @@ public class SearchService {
             document.append("addr3","addr3");
             document.append("addr4","      ");
             document.append("addr5","");
-            document.append("addr6","     addr6    D     E".trim());
+            document.append("addr6","     addr6    D     EFFGHIJ".trim());
 
 //        List<String> address = new ArrayList<>();
 //        String addre = "addr";
@@ -71,19 +71,30 @@ public class SearchService {
         }
     }
 
-    public SearchResultDto getJobSearchResult(String cid, String proc_id, String searchKey){
+    public SearchResultDto getOmniSearchResult(String cid, String proc_id, String searchKey){
 
         String searchKeyPattern = getSearchKeyPattern(searchKey);
 
-        List<SearchResult> searchResultList = getSearchResultByCidAndProcId(cid, proc_id, searchKeyPattern);
-        int totalNumberOfElements = getTotalNoOfElementsForPaginationInformation(cid, proc_id, searchKeyPattern);
+        List<SearchResultInfoDto> searchResultInfoDtos = getSearchResultByCidAndProcId(cid, proc_id, searchKeyPattern);
+        System.out.println(searchResultInfoDtos.getFirst().results);
+        System.out.println(searchResultInfoDtos.getFirst().paginationInfo);
 
-        return SearchResultMapper.toSearchResultDto("fullAddress", searchResultList, totalNumberOfElements);
+        return SearchResultMapper.toSearchResultDto("FullAddress", searchResultInfoDtos.getFirst().results, searchResultInfoDtos.getFirst().paginationInfo);
     }
 
-    public List<SearchResult> getSearchResultByCidAndProcId(String cid, String proc_id, String searchKey){
+//    public SearchResultDto getJobSearchResult(String cid, String proc_id, String searchKey){
+//
+//        String searchKeyPattern = getSearchKeyPattern(searchKey);
+//
+//        List<SearchResult> searchResultList = getSearchResultByCidAndProcId(cid, proc_id, searchKeyPattern);
+//        int totalNumberOfElements = getTotalNoOfElementsForPaginationInformation(cid, proc_id, searchKeyPattern);
+//
+//        return SearchResultMapper.toSearchResultDto("fullAddress", searchResultList, totalNumberOfElements);
+//    }
 
-        MatchOperation cidProcMatch = Aggregation.match(
+    public List<SearchResultInfoDto> getSearchResultByCidAndProcId(String cid, String proc_id, String searchKey){
+
+        MatchOperation matchOperation = Aggregation.match(
                 Criteria.where("cid").is(cid)
                         .and("proc_id").is(proc_id)
                         .and("fileidtype").ne("prf")
@@ -94,18 +105,24 @@ public class SearchService {
 
         GroupOperation groupOperation = Aggregation.group("fullAddress").count().as("count");
 
-        LimitOperation limitOperation = Aggregation.limit(10);
+        LimitOperation limitOperation = Aggregation.limit(5);
         SkipOperation skipOperation = Aggregation.skip(0);
         SortOperation sortOperation = Aggregation.sort(Sort.by(Sort.Direction.ASC, "_id"));
 
-        Aggregation aggregation = Aggregation.newAggregation(cidProcMatch,
+        FacetOperation facetOperation = Aggregation.facet(
                 projectionOperation,
                 groupOperation,
                 limitOperation,
                 skipOperation,
-                sortOperation);
+                sortOperation)
+                .as("results")
+                .and(Aggregation.count().as("totalNumberOfElements"))
+                .as("paginationInfo");
 
-        return searchRepository.getSearchResultByCidAndProcId(aggregation);
+        Aggregation aggregation = Aggregation.newAggregation(matchOperation,
+                facetOperation);
+
+        return searchRepository.getOmniSearchResult(aggregation);
     }
 
     public int getTotalNoOfElementsForPaginationInformation(String cid, String proc_id, String searchKey){
