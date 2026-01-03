@@ -6,5 +6,5 @@ import java.util.List;
 
 public class SearchResultInfoDto {
     public List<SearchResult> results;
-    public List<PaginatonaInfoDto> paginationInfo;
+    public List<PaginationInfoDto> paginationInfo;
 }

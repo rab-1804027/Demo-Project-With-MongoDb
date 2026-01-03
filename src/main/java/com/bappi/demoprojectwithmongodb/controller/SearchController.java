@@ -30,11 +30,6 @@ public class SearchController {
         Instant start = Instant.now();
         System.out.println("Method Started at " + start);
 
-//        List<SearchResult> results = searchService.getSearchResultByCidAndProcId(cid, proc_id, searchKey);
-//
-//        int totalNumberOfElements = searchService.getTotalNoOfElementsForPaginationInformation(cid, proc_id, searchKey);
-//        System.out.println(totalNumberOfElements);
-
         SearchResultDto searchResultDto = searchService.getOmniSearchResult(cid, proc_id, searchKey);
 
         Instant end = Instant.now();

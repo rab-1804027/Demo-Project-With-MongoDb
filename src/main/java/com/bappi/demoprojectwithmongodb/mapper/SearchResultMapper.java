@@ -1,6 +1,6 @@
 package com.bappi.demoprojectwithmongodb.mapper;
 
-import com.bappi.demoprojectwithmongodb.dto.PaginatonaInfoDto;
+import com.bappi.demoprojectwithmongodb.dto.PaginationInfoDto;
 import com.bappi.demoprojectwithmongodb.dto.SearchResultDataDto;
 import com.bappi.demoprojectwithmongodb.dto.SearchResultDto;
 import com.bappi.demoprojectwithmongodb.entity.SearchResult;
@@ -9,11 +9,14 @@ import java.util.List;
 
 public class SearchResultMapper {
 
-    public static SearchResultDto toSearchResultDto(String columnName, List<SearchResult> searchResultList, List<PaginatonaInfoDto> paginationInfoDto){
+    public static SearchResultDto toSearchResultDto(String columnName, List<SearchResult> searchResultList, List<PaginationInfoDto> paginationInfoDto){
+        long total = 0;
+        if(!paginationInfoDto.isEmpty())
+            total = paginationInfoDto.getFirst().getTotalNumberOfElements();
         return SearchResultDto.builder()
                 .columnName(columnName)
                 .searchResultDataDtoList(toSearchResultDataDto(searchResultList))
-                .total(paginationInfoDto.getFirst().totalNumberOfElements())
+                .total(total)
                 .build();
     }
 

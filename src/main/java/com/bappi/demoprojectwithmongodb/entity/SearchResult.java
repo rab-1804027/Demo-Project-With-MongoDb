@@ -13,5 +13,5 @@ public class SearchResult {
     @Field("_id")
     private String result;
 
-    private int count;
+    private long count;
 }

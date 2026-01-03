@@ -8,6 +8,6 @@ import java.util.List;
 @Builder
 public record SearchResultDto(@JsonProperty("columnName") String columnName,
                               @JsonProperty("results") List<SearchResultDataDto> searchResultDataDtoList,
-                              int total){
+                              long total){
 
 }

@@ -1,6 +1,6 @@
 package com.bappi.demoprojectwithmongodb.repository;
 
-import com.bappi.demoprojectwithmongodb.dto.PaginatonaInfoDto;
+import com.bappi.demoprojectwithmongodb.dto.PaginationInfoDto;
 import com.bappi.demoprojectwithmongodb.dto.SearchResultInfoDto;
 import com.bappi.demoprojectwithmongodb.entity.SearchResult;
 import lombok.extern.slf4j.Slf4j;
@@ -26,29 +26,8 @@ public class SearchRepository {
     }
 
     public List<SearchResultInfoDto> getOmniSearchResult(Aggregation aggregation){
-        return mongoTemplate
+        return  mongoTemplate
                 .aggregate(aggregation, "data", SearchResultInfoDto.class)
                 .getMappedResults();
-
-    }
-
-    public List<SearchResult> getSearchResultByCidAndProcId(Aggregation aggregation){
-        return mongoTemplate
-                .aggregate(aggregation, "data", SearchResult.class)
-                .getMappedResults();
-    }
-
-    public int getTotalNumberOfElements(Aggregation aggregation){
-        int total = 0;
-        try {
-             PaginatonaInfoDto paginatonaInfoDto=  mongoTemplate
-                    .aggregate(aggregation, "data", PaginatonaInfoDto.class)
-                    .getMappedResults()
-                    .getFirst();
-             total = paginatonaInfoDto.totalNumberOfElements();
-        }catch (Exception e){
-            log.error("Error message: {}",e.getMessage());
-        }
-        return total;
     }
 }

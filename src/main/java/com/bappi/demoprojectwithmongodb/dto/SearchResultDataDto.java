@@ -5,5 +5,5 @@ import lombok.Builder;
 
 @Builder
 public record SearchResultDataDto(@JsonProperty("result") String result,
-                                  int count) {
+                                  long count) {
 }
