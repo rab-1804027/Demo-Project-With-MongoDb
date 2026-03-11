@@ -60,20 +60,21 @@ public class SearchService {
     }
 
     public SearchResultDto getOmniSearchResult(String cid, String proc_id, String searchKey){
-
-        String searchKeyPattern = getSearchKeyPattern(searchKey);
+        searchKey = searchKey.trim();
+        List<String> searchKeyPattern = getSearchKeyPattern(searchKey);
+        System.out.println(searchKeyPattern);
         List<SearchResultInfoDto> searchResultInfoDtos = getSearchResultByCidAndProcId(cid, proc_id, searchKeyPattern);
 
         return SearchResultMapper.toSearchResultDto("FullAddress", searchResultInfoDtos.getFirst().results, searchResultInfoDtos.getFirst().paginationInfo);
     }
 
-    public List<SearchResultInfoDto> getSearchResultByCidAndProcId(String cid, String proc_id, String searchKey){
+    public List<SearchResultInfoDto> getSearchResultByCidAndProcId(String cid, String proc_id, List<String> searchKeyList){
 
         MatchOperation matchOperation = Aggregation.match(
                 Criteria.where("cid").is(cid)
                         .and("proc_id").is(proc_id)
                         .and("fileidtype").ne("prf")
-                        .and("fullAddress").regex(searchKey,"i")
+                        .andOperator(getTokenSearchOrTypeCriteria(searchKeyList))
         );
 
         ProjectionOperation projectionOperation = Aggregation.project("_id", "fileidtype", "fullAddress");
@@ -100,10 +101,23 @@ public class SearchService {
         return searchRepository.getOmniSearchResult(aggregation);
     }
 
-    public String getSearchKeyPattern(String searchKey){
-        return Arrays.stream(searchKey.split("\\s"))
-                .map(Pattern::quote)
-                .collect(Collectors.joining(".*",".*",".*"));
+    public Criteria getTokenSearchOrTypeCriteria(List<String> searchKeyList){
+        if(searchKeyList == null || searchKeyList.isEmpty()){
+            return new Criteria();
+        }
+
+        List<Criteria> orCriteria = searchKeyList.stream()
+                                                 .filter(word -> !word.isEmpty())
+                                                 .map(word -> Criteria.where("fullAddress")
+                                                                            .regex(Pattern.quote(word),"i"))
+                                                 .toList();
+
+        return new Criteria().orOperator(orCriteria);
+    }
+
+    public List<String> getSearchKeyPattern(String searchKey){
+        return Arrays.stream(searchKey.split("\\s+"))
+                     .toList();
     }
 
 }
